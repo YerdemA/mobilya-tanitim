@@ -31,6 +31,19 @@ def periodic_noise(n, scale, octaves=4, seed=0):
     return out
 
 
+def periodic_noise_rect(h, w, fy, fx, seed=0):
+    """Dikdortgen, periyodik, anizotropik gurultu (fy: dikey frekans, fx: yatay)."""
+    rng = np.random.default_rng(seed)
+    white = rng.standard_normal((h, w))
+    F = np.fft.fft2(white)
+    ky = np.fft.fftfreq(h)[:, None] * h
+    kx = np.fft.fftfreq(w)[None, :] * w
+    filt = np.exp(-((ky / fy) ** 2 + (kx / fx) ** 2))
+    layer = np.real(np.fft.ifft2(F * filt))
+    layer = (layer - layer.min()) / (layer.max() - layer.min() + 1e-9)
+    return layer
+
+
 def height_to_normal(h, strength=2.0):
     dx = (np.roll(h, -1, axis=1) - np.roll(h, 1, axis=1)) * strength
     dy = (np.roll(h, -1, axis=0) - np.roll(h, 1, axis=0)) * strength
@@ -67,45 +80,65 @@ def gen_all(folder):
     y, x = np.mgrid[0:n, 0:n] / n
     out = {}
 
-    # --- Kumas (dokuma): acik gri, runtime'da renklendirilir
-    weave_f = 48
-    wx = np.sin(2 * np.pi * x * weave_f) * 0.5 + 0.5
-    wy = np.sin(2 * np.pi * y * weave_f) * 0.5 + 0.5
-    checker = ((np.floor(x * weave_f * 2) + np.floor(y * weave_f * 2)) % 2)
-    weave = np.where(checker > 0, wx, wy)
-    fuzz = periodic_noise(n, 40, 3, seed=1)
-    slub = periodic_noise(n, 6, 2, seed=2)
-    h = weave * 0.6 + fuzz * 0.3 + slub * 0.1
-    col = 0.74 + 0.16 * h[..., None] + 0.06 * (slub[..., None] - 0.5)
-    out['kumas_col'] = save('kumas_col', np.repeat(col, 3, axis=-1), folder)
-    out['kumas_nrm'] = save('kumas_nrm', height_to_normal(h, 3.0), folder)
+    N = 1024
+    Y, X = np.mgrid[0:N, 0:N] / N
 
-    # --- Kadife: yumusak, hafif dalgali
-    v = periodic_noise(n, 5, 4, seed=3)
-    vf = periodic_noise(n, 60, 2, seed=4)
-    hv = v * 0.7 + vf * 0.3
-    colv = 0.78 + 0.18 * hv[..., None]
-    out['kadife_col'] = save('kadife_col', np.repeat(colv, 3, axis=-1), folder)
-    out['kadife_nrm'] = save('kadife_nrm', height_to_normal(vf * 0.5 + v * 0.5, 1.2), folder)
+    # --- Kumas: 2x2 sepet orgu dosemelik kumas (doku = 0.30 m)
+    T = 110
+    u, v = X * T, Y * T
+    iu, iv = np.floor(u), np.floor(v)
+    fu, fv = u - iu, v - iv
+    over = ((iu // 2 + iv // 2) % 2) == 0
+    prof_warp = np.sin(np.pi * fu) ** 0.7
+    prof_weft = np.sin(np.pi * fv) ** 0.7
+    hw = prof_warp * (0.75 + 0.25 * np.sin(np.pi * fv))
+    hf = prof_weft * (0.75 + 0.25 * np.sin(np.pi * fu))
+    h = np.where(over, hw, hf)
+    rng = np.random.default_rng(5)
+    yarn_c = rng.normal(0, 1, T)[iu.astype(int) % T] * 0.5 + rng.normal(0, 1, T)[iv.astype(int) % T] * 0.5
+    lif_v = periodic_noise_rect(N, N, 300, 18, seed=6)
+    lif_h = periodic_noise_rect(N, N, 18, 300, seed=7)
+    lif = np.where(over, lif_v, lif_h)
+    slub = periodic_noise(N, 5, 3, seed=2)
+    hh = h * 0.75 + lif * 0.25
+    col = 0.74 + 0.12 * hh + 0.02 * yarn_c + 0.05 * (slub - 0.5)
+    out['kumas_col'] = save('kumas_col', np.repeat(col[..., None], 3, axis=-1), folder)
+    out['kumas_nrm'] = save('kumas_nrm', height_to_normal(hh, 2.2), folder)
 
-    # --- Ahsap: ceviz ve mese (lif yonu = U)
-    def wood(c1, c2, seed, rings=30):
-        warp = periodic_noise(n, 3, 3, seed=seed)
-        fine = periodic_noise(n, 90, 2, seed=seed + 1)
-        pores = periodic_noise(n, 140, 1, seed=seed + 3)
-        g = np.sin(2 * np.pi * (y * rings + warp * 0.7 + pores * 0.08)) * 0.5 + 0.5
-        g = g ** 3.0
-        t = np.clip(g * 0.65 + fine * 0.35, 0, 1)
-        streak = periodic_noise(n, 2, 2, seed=seed + 2)
-        c = lerp(c1, c2, t) * (0.88 + 0.24 * streak[..., None])
-        hh = g * 0.5 + fine * 0.5
-        return c, height_to_normal(hh, 1.0)
-    c, nm = wood((0.36, 0.22, 0.13), (0.20, 0.11, 0.06), 10)
+    # --- Kadife: ezik kadife desenleri + ince hav
+    crush = periodic_noise(N, 7, 4, seed=3)
+    crush2 = periodic_noise_rect(N, N, 10, 4, seed=8)
+    hav = periodic_noise(N, 260, 1, seed=4)
+    hv = np.clip(crush * 0.6 + crush2 * 0.4, 0, 1)
+    colv = 0.70 + 0.22 * hv + 0.05 * (hav - 0.5)
+    out['kadife_col'] = save('kadife_col', np.repeat(colv[..., None], 3, axis=-1), folder)
+    out['kadife_nrm'] = save('kadife_nrm', height_to_normal(hav * 0.35 + hv * 0.65, 0.8), folder)
+
+    # --- Ahsap: lif yonu = U (yatay). Yillik halka figuru + lif cizgileri + gozenekler
+    def wood(c1, c2, seed, rings=9):
+        warp = periodic_noise_rect(N, N, 3, 1.5, seed=seed)
+        figur = np.sin(2 * np.pi * (Y * rings + warp * 1.4)) * 0.5 + 0.5
+        figur = figur ** 2.5
+        lifler = periodic_noise_rect(N, N, 220, 2.5, seed=seed + 1)
+        gozenek = periodic_noise_rect(N, N, 380, 22, seed=seed + 2)
+        gozenek = np.clip((gozenek - 0.62) * 6, 0, 1)
+        renk_var = periodic_noise(N, 2, 2, seed=seed + 3)
+        t = np.clip(figur * 0.55 + lifler * 0.45, 0, 1)
+        c = lerp(c1, c2, t) * (0.9 + 0.2 * renk_var[..., None])
+        c = c * (1 - 0.35 * gozenek[..., None])
+        hh = lifler * 0.6 - gozenek * 0.6 + figur * 0.2
+        return c, height_to_normal(hh, 1.4)
+    c, nm = wood((0.40, 0.25, 0.15), (0.18, 0.10, 0.055), 10)
     out['ceviz_col'] = save('ceviz_col', c, folder)
     out['ceviz_nrm'] = save('ceviz_nrm', nm, folder)
-    c, nm = wood((0.78, 0.63, 0.45), (0.62, 0.47, 0.31), 20, rings=22)
+    c, nm = wood((0.80, 0.66, 0.48), (0.58, 0.43, 0.28), 20, rings=7)
     out['mese_col'] = save('mese_col', c, folder)
     out['mese_nrm'] = save('mese_nrm', nm, folder)
+
+    # --- Fircalanmis celik: yatay ince cizgiler
+    br = periodic_noise_rect(N, N, 400, 1.2, seed=60)
+    br2 = periodic_noise_rect(N, N, 120, 3, seed=61)
+    out['inox_nrm'] = save('inox_nrm', height_to_normal(br * 0.7 + br2 * 0.3, 1.0), folder)
 
     # --- Mermer
     turb = periodic_noise(n, 4, 5, seed=30)
@@ -141,13 +174,6 @@ def gen_all(folder):
     rc = rc * (1 - pat[..., None] * 0.35)
     out['hali_col'] = save('hali_col', rc, folder)
     out['hali_nrm'] = save('hali_nrm', height_to_normal(rn, 2.0), folder)
-
-    # --- Fircalanmis inox
-    br = periodic_noise(n, 2, 2, seed=60)
-    lines = np.random.default_rng(61).standard_normal((n, 1)).repeat(n, axis=1)
-    lines = (lines - lines.min()) / (lines.max() - lines.min())
-    ic = 0.80 + 0.08 * lines + 0.04 * br
-    out['inox_rgh'] = save('inox_rgh', np.stack([np.ones_like(ic), 0.25 + 0.2 * lines, np.zeros_like(ic)], -1), folder)
 
     # --- Duvar siva
     wn = periodic_noise(n, 12, 4, seed=70)

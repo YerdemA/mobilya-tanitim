@@ -1,5 +1,6 @@
 import { useProgress } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
+import { PerformanceMonitor } from '@react-three/drei'
 import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import * as THREE from 'three'
 import Scene, { type Secim } from '../three/Scene'
@@ -92,6 +93,9 @@ export default function Showroom({ data }: Props) {
     return () => document.documentElement.classList.remove('kilitli')
   }, [odak])
 
+  // Cihaza gore baslangic cozunurlugu; FPS dusukse otomatik azalir, iyiyse artar
+  const dprUst = useMemo(() => Math.min(window.devicePixelRatio || 1, 1.5), [])
+  const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.25))
   const b = data.bolumler[bolum]
   const bolumUrunleri = data.urunler.filter((u) => u.bolum === b.id)
 
@@ -99,16 +103,23 @@ export default function Showroom({ data }: Props) {
     <section id="magaza" className={odak ? 'showroom odak-modu' : 'showroom'} aria-label="3D mağaza">
       <div className="tuval">
         <Canvas
-          shadows={{ type: THREE.PCFSoftShadowMap }}
-          dpr={[1, 1.75]}
+          frameloop="demand"
+          dpr={dpr}
           camera={{ fov: 48, near: 0.05, far: 120, position: [0, 1.85, 4.2] }}
-          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+          gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }}
           onCreated={({ gl }) => {
-            gl.toneMapping = THREE.ACESFilmicToneMapping
-            gl.toneMappingExposure = 1.05
+            gl.toneMapping = THREE.AgXToneMapping
+            gl.toneMappingExposure = 1.0
           }}
           onPointerMissed={() => undefined}
         >
+          <PerformanceMonitor
+            ms={400}
+            iterations={6}
+            bounds={() => [40, 58]}
+            onDecline={() => setDpr((d) => Math.max(0.75, +(d - 0.25).toFixed(2)))}
+            onIncline={() => setDpr((d) => Math.min(dprUst, +(d + 0.25).toFixed(2)))}
+          />
           <Suspense fallback={null}>
             <Scene
               data={data}

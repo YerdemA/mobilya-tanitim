@@ -1,47 +1,55 @@
-# Mobilya Evi · 3D Showroom şablonu
+<div align="center">
 
-Mobilyacılar için Türkçe tanıtım sitesi şablonu. Açılışta firma tanıtımı, aşağıda 5 bölümlü gerçekçi 3D mağaza:
-Oturma Odası, Yatak Odası, Yemek Odası, Beyaz Eşya, Elektronik & Klima.
+<img src="public/img/hero.jpg" alt="Mobilya Evi 3D showroom" width="100%" />
 
-- Sağ/sol oklar (veya klavye okları) ile bölümler arası geçiş, fareyle/parmakla kamerayı döndürme
-- Ürüne tıklayınca odak modu: diğer her şey gizlenir, ürün sürüklenerek her yönden incelenir
-- Sağ panelde özellikler, fiyat, renk/kumaş seçimi (model anında boyanır), taksit hesaplayıcı
-- WhatsApp'a ürün adı, seçilen renk ve taksitle hazır mesaj; telefon, adres, çalışma saatleri
+# Mobilya Evi
 
-## Müşteriye uyarlama
+### Mağazanızı internete taşıyan 3D showroom
 
-Tüm içerik `public/data/magaza.json` dosyasındadır. Yeniden derlemeye gerek kalmadan düzenlenebilir:
+Müşterileriniz koltuğa oturmadan önce onu her açıdan görsün, rengini seçsin, taksidini hesaplasın.
 
-- `firma`: ad, slogan, tanıtım metni, telefon, WhatsApp (`905xxxxxxxxx` biçiminde), adres, e-posta, saatler
-- `taksit.secenekler`: ay sayısı ve vade farkı oranı (`0.10` = %10)
-- `urunler`: ad, fiyat, eski fiyat, etiket, özellikler, renk/kumaş seçenekleri (`renk` = modelin boyanacak rengi)
-- `konumlar`: ürünün mağazadaki yeri `[x, z, dönüş(derece), yükseklik]`
+**[Canlı önizleme →](https://yerdema.github.io/mobilya-tanitim/)**
 
-## Geliştirme
+</div>
 
-```bash
-npm install
-npm run dev
-npm run build
-```
+<br />
 
-`main` dalına her gönderimde GitHub Actions siteyi GitHub Pages'e yayınlar
-(Repo ayarları → Pages → Source: GitHub Actions).
+## Deneyim
 
-## 3D modeller
+**Gezilebilir mağaza.** Oturma odası, yatak odası, yemek odası, beyaz eşya ve elektronik reyonları. Oklarla reyonlar arasında dolaşılır, fareyle ya da parmakla etrafa bakılır.
 
-Modeller Sculta ve Blender ile koddan üretilir:
+**Yakından inceleme.** Bir ürüne dokunulduğunda mağaza çekilir, ürün sahnede yalnız kalır. Sürükleyerek her yönden incelenir.
 
-- `modeling/sculta/*.sculta`: beyaz eşya, elektronik, dolap ve masa gövdeleri (Sculta-Pipe)
-- `modeling/blender/textures.py`: prosedürel dikişsiz PBR dokular (kumaş, kadife, ceviz, meşe, mermer, karo, halı)
-- `modeling/blender/build.py`: kanepe, köşe koltuk, berjer, puf, yatak modellemesi ve Sculta gövdelerinin malzemelendirilmesi
-- `modeling/blender/store.py`: 5 bölümlü mağaza ortamı
-- `modeling/blender/hero.py`: açılış görseli (Cycles)
+**Anında renk değişimi.** Kumaş ve renk seçenekleri model üzerinde canlı olarak uygulanır.
 
-Hepsini yeniden üretmek için (Blender 5.3 gerekir):
+**Taksit hesabı.** Vade seçildiğinde aylık tutar ve toplam ödeme hemen görünür.
 
-```bash
-BLENDER="/d/Yazilim/Tools/blender-5.3.1-windows-x64/blender.exe" bash modeling/build.sh
-```
+**WhatsApp ile sipariş.** Ürün adı, seçilen renk ve taksit bilgisiyle hazır yazılmış mesaj tek dokunuşla açılır.
 
-Her modelde `ANA` adlı malzeme, sitede seçilen renk/kumaşla boyanır. `ekran` adlı malzemeye TV görüntüsü verilir.
+**Her ekranda.** Telefonda alttan açılan panel, masaüstünde yan panel. Zayıf cihazlarda görüntü kalitesi otomatik ayarlanır.
+
+<br />
+
+## Teknolojiler
+
+| | Neden |
+|---|---|
+| **React + TypeScript** | Bileşen yapısı sayesinde arayüz parçaları bağımsız geliştirilir; tip denetimi veri hatalarını yayına çıkmadan yakalar. |
+| **Three.js · React Three Fiber** | Tarayıcıda kurulum gerektirmeden 3D. React ile aynı dili konuştuğu için sahne ve arayüz tek bir durumla yönetilir. |
+| **Blender · Cycles** | Mağazanın ışığı ve yumuşak gölgeler film kalitesindeki bir ışın izleyiciyle önceden hesaplanır. Ziyaretçinin cihazı bu yükü taşımaz, sahne gerçekçi görünürken hızlı kalır. |
+| **Sculta** | Beyaz eşya ve mobilya gövdeleri ölçüleriyle koddan üretilir. Yeni bir model eklemek, ölçüleri değiştirmek kadar kolaydır. |
+| **glTF · Meshopt · WebP** | Modeller ve dokular sıkıştırılarak yüklenir; tüm mağaza birkaç megabayttır. |
+| **Vite** | Hızlı geliştirme ve küçük, önbelleğe uygun yayın paketleri. |
+| **GitHub Pages** | Sunucu masrafı olmadan, her güncellemede otomatik yayın. |
+
+<br />
+
+## Uyarlama
+
+Firma bilgileri, ürünler, fiyatlar ve taksit oranları tek bir dosyada, `public/data/magaza.json` içinde durur. Mağazayı başka bir firmaya uyarlamak için kodu değiştirmeye gerek yoktur.
+
+<br />
+
+<div align="center">
+<sub>Mobilya Evi · 3D Showroom şablonu</sub>
+</div>

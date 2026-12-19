@@ -152,6 +152,113 @@ def frame_art(x, y, z, w, h, art, mats):
             me.uv_layers[0].data[li].uv = ((co.x - (x - w / 2)) / w, (co.z - (z - h / 2)) / h)
 
 
+LM_SIZE = int(os.environ.get('LM_SIZE', 4096))
+LM_SAMPLES = int(os.environ.get('LM_SAMPLES', 400))
+
+
+def isiklar():
+    """Sitedeki tavan LED'leri ve ray spotlarina karsilik gelen fiziksel isiklar."""
+    def L(tip, loc, enerji, renk=(1.0, 0.93, 0.84), rot=(0, 0, 0), **kw):
+        bpy.ops.object.light_add(type=tip, location=loc, rotation=rot)
+        o = bpy.context.active_object
+        o.data.energy = enerji
+        o.data.color = renk
+        for k, v in kw.items():
+            setattr(o.data, k, v)
+        return o
+    for i in range(N):
+        c = i * SEC
+        for yy in (-1.5, 0.5, 2.5):
+            L('AREA', (c, yy, H - 0.04), 420, shape='RECTANGLE', size=SEC * 0.7, size_y=0.25)
+        for k in range(6):
+            sx = c - SEC * 0.35 + k * SEC * 0.14
+            L('SPOT', (sx, 1.5, H - 0.2), 110, rot=(math.radians(-28), 0, 0), spot_size=math.radians(55),
+              spot_blend=0.8, shadow_soft_size=0.05)
+    # yatak odasi aplikleri, yemek sarkitlari, beyaz esya bandi
+    for s in (-1, 1):
+        L('POINT', (SEC + s * 1.35, DEPTH_BACK - 0.28, 1.45), 18, renk=(1.0, 0.82, 0.6), shadow_soft_size=0.09)
+    for k in (-0.5, 0.0, 0.5):
+        L('POINT', (2 * SEC + k, 1.0, H - 1.86), 30, renk=(1.0, 0.82, 0.6), shadow_soft_size=0.06)
+    L('AREA', (3 * SEC, DEPTH_BACK - 0.2, 2.5), 250, shape='RECTANGLE', size=8.4, size_y=0.1,
+      rot=(math.radians(-70), 0, 0))
+    # acik on taraf: magaza vitrininden gelen gun isigi hissi
+    w = bpy.data.worlds.new('w')
+    bpy.context.scene.world = w
+    w.use_nodes = True
+    w.node_tree.nodes['Background'].inputs[0].default_value = (0.9, 0.92, 0.95, 1)
+    w.node_tree.nodes['Background'].inputs[1].default_value = 0.6
+
+
+def lightmap_bake(o):
+    """Tum magazanin dolayli+dogrudan isigini (irradiance) ikinci UV'ye piser.
+    Sitede MeshStandardMaterial.lightMap olarak kullanilir; gercek zamanli golge gerekmez."""
+    import numpy as np
+    me = o.data
+    lm = me.uv_layers.new(name='LM')
+    me.uv_layers.active = lm
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(66), island_margin=0.0015, area_weight=0.0)
+    bpy.ops.uv.pack_islands(margin=0.0015, rotate=True)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    print('UV katmanlari', [u.name for u in me.uv_layers])
+    me.uv_layers.active = me.uv_layers[0]
+    lm.active_render = False
+    me.uv_layers[0].active_render = True
+    img = bpy.data.images.new('magaza_lm', LM_SIZE, LM_SIZE, alpha=False, float_buffer=True)
+    img.colorspace_settings.name = 'Non-Color'
+    eklenen = []
+    for mat in me.materials:
+        nt = mat.node_tree
+        # mevcut doku dugumlerini ilk UV'ye sabitle
+        for n in list(nt.nodes):
+            if n.type == 'TEX_IMAGE' and not n.inputs['Vector'].links:
+                u = nt.nodes.new('ShaderNodeUVMap')
+                u.uv_map = me.uv_layers[0].name
+                nt.links.new(u.outputs['UV'], n.inputs['Vector'])
+        t = nt.nodes.new('ShaderNodeTexImage')
+        t.image = img
+        u = nt.nodes.new('ShaderNodeUVMap')
+        u.uv_map = 'LM'
+        nt.links.new(u.outputs['UV'], t.inputs['Vector'])
+        nt.nodes.active = t
+        eklenen.append((nt, t, u))
+    isiklar()
+    sc = bpy.context.scene
+    B.gpu_ayarla()
+    sc.cycles.samples = LM_SAMPLES
+    sc.cycles.use_denoising = False
+    sc.render.bake.use_pass_direct = True
+    sc.render.bake.use_pass_indirect = True
+    sc.render.bake.use_pass_color = False
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+    print('LIGHTMAP bake basliyor', LM_SIZE, LM_SAMPLES)
+    bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}, margin=8, use_clear=True)
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(LM_SIZE, LM_SIZE, 4)
+    # irradiance -> [0,1]: /4 olcek, sonra gama 1/2.2 (karanlik bolgelerde hassasiyet). Sitede tersi uygulanir.
+    rgb = np.clip(px[..., :3] / 4.0, 0, 1) ** (1 / 2.2)
+    np.save(os.path.join(B.MODELING, 'out', 'magaza_lm.npy'), px[..., :3].astype(np.float16))
+    out = bpy.data.images.new('magaza_lm_out', LM_SIZE, LM_SIZE, alpha=False)
+    out.colorspace_settings.name = 'Non-Color'
+    rgba = np.ones((LM_SIZE, LM_SIZE, 4), dtype=np.float32)
+    rgba[..., :3] = rgb
+    out.pixels.foreach_set(rgba.ravel())
+    out.filepath_raw = os.path.join(B.MODELING, 'out', 'magaza_lm.png')
+    out.file_format = 'PNG'
+    out.save()
+    for nt, t, u in eklenen:
+        nt.nodes.remove(t)
+        nt.nodes.remove(u)
+    for l in [x for x in sc.objects if x.type == 'LIGHT']:
+        bpy.data.objects.remove(l)
+    print('LIGHTMAP tamam')
+
+
 def build_store():
     B.reset()
     srgb = B.srgb
@@ -279,12 +386,15 @@ def build_store():
     for o in meshes:
         if not o.data.uv_layers:
             o.data.uv_layers.new(name='UVMap')
+        while len(o.data.uv_layers) > 1:
+            o.data.uv_layers.remove(o.data.uv_layers[-1])
+        o.data.uv_layers[0].name = 'UVMap'
     bpy.ops.object.select_all(action='SELECT')
     bpy.context.view_layer.objects.active = meshes[0]
     bpy.ops.object.join()
     o = bpy.context.active_object
     o.name = 'magaza'
-    # hali: UV 0..1 (kenar deseni) -> tek tek ayarlamak yerine birlestirmeden once yapilmaliydi; dunya UV kullan
+    lightmap_bake(o)
     path = os.path.join(B.PUBLIC, 'magaza.glb')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_image_format='AUTO')
     print('EXPORT magaza', os.path.getsize(path) // 1024, 'KB')

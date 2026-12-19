@@ -45,6 +45,8 @@ TEXTURED = {
     'mese': ('mese_col', 'mese_nrm', 1.4, 0.55, 0.0, 0.0),
     'mermer': ('mermer_col', None, 0.9, 0.12, 0.0, 0.0),
     'hali': ('hali_col', 'hali_nrm', 2.0, 0.98, 0.0, 0.4),
+    # yalnizca normal haritasi (fircalanmis metal); kaba/metal degerleri korunur
+    'inox': (None, 'inox_nrm', 0.35, None, None, 0.0),
 }
 
 # Sculta malzeme adi -> dokulu tur
@@ -69,11 +71,16 @@ def texture_material(mat, kind, tint=(1, 1, 1)):
     mat.use_nodes = True
     nt = mat.node_tree
     bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
-    for l in list(bsdf.inputs['Base Color'].links):
-        nt.links.remove(l)
-    t = nt.nodes.new('ShaderNodeTexImage')
-    t.image = _img(col)
-    if tint != (1, 1, 1):
+    if col is None:
+        t = None
+    else:
+        for l in list(bsdf.inputs['Base Color'].links):
+            nt.links.remove(l)
+        t = nt.nodes.new('ShaderNodeTexImage')
+        t.image = _img(col)
+    if t is None:
+        pass
+    elif tint != (1, 1, 1):
         mix = nt.nodes.new('ShaderNodeMix')
         mix.data_type = 'RGBA'
         mix.blend_type = 'MULTIPLY'
@@ -90,8 +97,10 @@ def texture_material(mat, kind, tint=(1, 1, 1)):
         nm = nt.nodes.new('ShaderNodeNormalMap')
         nt.links.new(tn.outputs['Color'], nm.inputs['Color'])
         nt.links.new(nm.outputs['Normal'], bsdf.inputs['Normal'])
-    bsdf.inputs['Roughness'].default_value = rough
-    bsdf.inputs['Metallic'].default_value = metal
+    if rough is not None:
+        bsdf.inputs['Roughness'].default_value = rough
+    if metal is not None:
+        bsdf.inputs['Metallic'].default_value = metal
     if sheen > 0:
         bsdf.inputs['Sheen Weight'].default_value = sheen
         bsdf.inputs['Sheen Roughness'].default_value = 0.5
@@ -394,12 +403,15 @@ def build_yatak():
     legs4(m, [-0.80, 0.80], [-0.98, 0.98], h=0.08, r=(0.03, 0.025))
 
 
+sys.modules.setdefault('build', sys.modules[__name__])
+import soft  # noqa: E402
+
 SOFT = {
-    'kanepe': build_kanepe,
-    'kose_koltuk': build_kose,
-    'berjer': build_berjer,
-    'puf': build_puf,
-    'yatak': build_yatak,
+    'kanepe': soft.build_kanepe,
+    'kose_koltuk': soft.build_kose,
+    'berjer': soft.build_berjer,
+    'puf': soft.build_puf,
+    'yatak': soft.build_yatak,
 }
 
 # urun -> (sculta dosyasi, {sculta malzeme adi: dokulu tur})
@@ -435,14 +447,166 @@ def import_sculta(fname, overrides):
             kind = overrides.get(mat.name) or SCULTA_TEX.get(mat.name)
             if kind:
                 texture_material(mat, kind)
+            else:
+                b = next((n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None)
+                if b and b.inputs['Metallic'].default_value > 0.5 and mat.name not in ('ayna', 'altin'):
+                    texture_material(mat, 'inox')
             if mat.name == 'ekran':
                 # Ekran: sitede dinamik goruntu verilecek; hafif yansitici siyah cam
                 b = next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
                 b.inputs['Roughness'].default_value = 0.08
 
 
+def gpu_ayarla():
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    prefs = bpy.context.preferences.addons['cycles'].preferences
+    for t in ('OPTIX', 'CUDA'):
+        try:
+            prefs.compute_device_type = t
+            prefs.get_devices()
+            if any(d.type == t for d in prefs.devices):
+                for d in prefs.devices:
+                    d.use = d.type == t
+                sc.cycles.device = 'GPU'
+                return t
+        except Exception:
+            pass
+    return 'CPU'
+
+
+def gltf_cikis_grubu():
+    ng = bpy.data.node_groups.get('glTF Material Output')
+    if ng:
+        return ng
+    ng = bpy.data.node_groups.new('glTF Material Output', 'ShaderNodeTree')
+    ng.interface.new_socket('Occlusion', in_out='INPUT', socket_type='NodeSocketFloat')
+    return ng
+
+
+AO_DIR = os.path.join(MODELING, 'out', 'ao')
+
+
+def golge_bake(obj, pid):
+    """Urunun zemine dusen yumusak golgesini ayri bir doku olarak piser (sitede seffaf duzleme uygulanir)."""
+    import json
+    import numpy as np
+    sc = bpy.context.scene
+    dx, dy = obj.dimensions.x + 0.7, obj.dimensions.y + 0.7
+    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, 0, 0.0005))
+    pl = bpy.context.active_object
+    pl.scale = (dx, dy, 1)
+    bpy.ops.object.transform_apply(scale=True)
+    m = bpy.data.materials.new('golge_tmp')
+    m.use_nodes = True
+    img = bpy.data.images.new(pid + '_golge', 256, 256, alpha=False)
+    img.colorspace_settings.name = 'Non-Color'
+    t = m.node_tree.nodes.new('ShaderNodeTexImage')
+    t.image = img
+    m.node_tree.nodes.active = t
+    pl.data.materials.append(m)
+    sc.world.light_settings.distance = max(0.35, min(0.8, obj.dimensions.z * 0.5))
+    bpy.ops.object.select_all(action='DESELECT')
+    pl.select_set(True)
+    bpy.context.view_layer.objects.active = pl
+    bpy.ops.object.bake(type='AO', margin=2, use_clear=True)
+    px = np.array(img.pixels[:]).reshape(256, 256, 4)
+    g = np.clip(1.0 - px[..., 0], 0, 1) ** 1.2
+    out = np.zeros_like(px)
+    out[..., 0] = out[..., 1] = out[..., 2] = g
+    out[..., 3] = 1
+    img.pixels[:] = out.ravel()
+    img.filepath_raw = os.path.join(PUBLIC, pid + '_golge.png')
+    img.file_format = 'PNG'
+    img.save()
+    bpy.data.objects.remove(pl)
+    sc.world.light_settings.distance = 0.4
+    man = os.path.join(os.path.dirname(MODELING), 'src', 'three', 'golgeler.json')
+    d = json.load(open(man)) if os.path.exists(man) else {}
+    d[pid] = [round(dx, 3), round(dy, 3)]
+    json.dump(d, open(man, 'w'), indent=1, sort_keys=True)
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+
+
+def ao_bake(obj, pid):
+    """Urunun kendi golgelenmesini (ortam kapatma) ayri bir UV'ye piser, glTF occlusion olarak baglar."""
+    os.makedirs(AO_DIR, exist_ok=True)
+    sc = bpy.context.scene
+    me = obj.data
+    # mevcut doku dugumlerine acik UV ata (AO katmani eklenince karismasin)
+    ilk_uv = me.uv_layers[0].name if me.uv_layers else None
+    for mat in me.materials:
+        if not mat or not mat.use_nodes:
+            continue
+        nt = mat.node_tree
+        for n in list(nt.nodes):
+            if n.type == 'TEX_IMAGE' and ilk_uv and not n.inputs['Vector'].links:
+                u = nt.nodes.new('ShaderNodeUVMap')
+                u.uv_map = ilk_uv
+                nt.links.new(u.outputs['UV'], n.inputs['Vector'])
+    uv = me.uv_layers.new(name='AO')
+    me.uv_layers.active = uv
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.003)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    boyut = 1024 if max(obj.dimensions) > 1.3 else 512
+    img = bpy.data.images.new(pid + '_ao', boyut, boyut, alpha=False)
+    img.colorspace_settings.name = 'Non-Color'
+    dugumler = []
+    for mat in me.materials:
+        if not mat:
+            continue
+        mat.use_nodes = True
+        nt = mat.node_tree
+        t = nt.nodes.new('ShaderNodeTexImage')
+        t.image = img
+        u = nt.nodes.new('ShaderNodeUVMap')
+        u.uv_map = 'AO'
+        nt.links.new(u.outputs['UV'], t.inputs['Vector'])
+        nt.nodes.active = t
+        dugumler.append((mat, t))
+    # zemin: alt yuzlerin kararmasi icin
+    bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -0.0005))
+    zemin = bpy.context.active_object
+    if not sc.world:
+        sc.world = bpy.data.worlds.new('w')
+    sc.world.light_settings.distance = 0.4
+    gpu_ayarla()
+    sc.cycles.samples = 96
+    sc.render.bake.margin = 6
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.bake(type='AO', margin=6, use_clear=True)
+    golge_bake(obj, pid)
+    bpy.data.objects.remove(zemin)
+    path = os.path.join(AO_DIR, pid + '_ao.png')
+    img.filepath_raw = path
+    img.file_format = 'PNG'
+    img.save()
+    grup = gltf_cikis_grubu()
+    for mat, t in dugumler:
+        nt = mat.node_tree
+        g = nt.nodes.new('ShaderNodeGroup')
+        g.node_tree = grup
+        sep = nt.nodes.new('ShaderNodeSeparateColor')
+        nt.links.new(t.outputs['Color'], sep.inputs['Color'])
+        nt.links.new(sep.outputs['Red'], g.inputs['Occlusion'])
+
+
 def finalize(pid):
     scene = bpy.context.scene
+    for o in [o for o in scene.objects if o.type == 'CURVE']:
+        bpy.ops.object.select_all(action='DESELECT')
+        bpy.context.view_layer.objects.active = o
+        o.select_set(True)
+        bpy.ops.object.convert(target='MESH')
     meshes = [o for o in scene.objects if o.type == 'MESH']
     bpy.ops.object.select_all(action='DESELECT')
     # parent'lari coz, modifierlari uygula
@@ -475,6 +639,7 @@ def finalize(pid):
     obj.data.transform(Matrix.Translation(-off))
     obj.location = (0, 0, 0)
     size = mx - mn
+    ao_bake(obj, pid)
     path = os.path.join(PUBLIC, pid + '.glb')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=False,
                               export_apply=True, export_yup=True, export_image_format='AUTO',

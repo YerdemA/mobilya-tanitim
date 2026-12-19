@@ -1,10 +1,11 @@
-import { ContactShadows, Environment, Html, Lightformer, OrbitControls, useGLTF } from '@react-three/drei'
+import { Environment, Html, Lightformer, OrbitControls, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame, useThree, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 import type { MagazaVerisi, Urun } from '../types'
-import { modelUrl, tl } from '../utils'
+import { BASE, modelUrl, tl } from '../utils'
+import golgeler from './golgeler.json'
 
 export type Secim = { id: string; ornek: number }
 
@@ -19,6 +20,10 @@ type SceneProps = {
 }
 
 const MAGAZA = modelUrl('magaza')
+const ISIK_HARITASI = `${BASE}models/magaza_lm.webp`
+const GOLGE = (id: string) => `${BASE}models/${id}_golge.png`
+/** Bolum merkezinden bu uzakliktan otesindeki urunler hic cizilmez. */
+const CIZIM_MESAFESI = 13
 
 /* ---------- TV ekranina dinamik goruntu ---------- */
 let ekranDokusu: THREE.CanvasTexture | null = null
@@ -64,17 +69,30 @@ function ekranTexture() {
 /* ---------- Magaza kabugu ---------- */
 function Magaza({ gorunur }: { gorunur: boolean }) {
   const { scene } = useGLTF(MAGAZA)
+  const lm = useTexture(ISIK_HARITASI)
   useEffect(() => {
+    // Blender/Cycles'ta pisirilmis isik (dogrudan + yansiyan): gercek zamanli isik/golge hesabi yok
+    lm.flipY = false
+    lm.channel = 1
+    lm.colorSpace = THREE.SRGBColorSpace
+    lm.needsUpdate = true
     scene.traverse((o) => {
       const m = o as THREE.Mesh
-      if (m.isMesh) {
-        m.receiveShadow = true
-        m.castShadow = false
-        const mat = m.material as THREE.MeshStandardMaterial
-        if (mat.name === 'zemin') mat.envMapIntensity = 1.2
+      if (!m.isMesh) return
+      m.matrixAutoUpdate = false
+      m.updateMatrix()
+      const mats = Array.isArray(m.material) ? m.material : [m.material]
+      for (const mat of mats as THREE.MeshStandardMaterial[]) {
+        const isikli = mat.emissive && mat.emissive.getHex() !== 0 && mat.emissiveIntensity > 0
+        mat.envMapIntensity = mat.name === 'zemin' ? 0.55 : mat.metalness > 0.5 ? 0.6 : 0.12
+        if (!isikli) {
+          mat.lightMap = lm
+          mat.lightMapIntensity = 4 * Math.PI * 0.5
+        }
+        mat.needsUpdate = true
       }
     })
-  }, [scene])
+  }, [scene, lm])
   return <primitive object={scene} visible={gorunur} />
 }
 
@@ -104,8 +122,9 @@ function UrunNesnesi({ urun, ornek, renk, gorunur, odakta, ustunde, setUstunde, 
       if (m.isMesh) {
         const mat = (m.material as THREE.MeshStandardMaterial).clone()
         m.material = mat
-        m.castShadow = true
-        m.receiveShadow = true
+        m.castShadow = false
+        m.receiveShadow = false
+        if (mat.aoMap) mat.aoMapIntensity = 1
         if (mat.name === 'ekran') {
           // Sculta kutusunda UV yok: on yuze gore 0..1 UV uret
           const geo = m.geometry.clone()
@@ -125,16 +144,18 @@ function UrunNesnesi({ urun, ornek, renk, gorunur, odakta, ustunde, setUstunde, 
           mat.emissiveIntensity = 0.9
           mat.roughness = 0.12
         }
-        if (mat.transparent) m.castShadow = false
       }
     })
     return c
   }, [scene])
+  const golgeDoku = useTexture(GOLGE(urun.id))
+  const golgeBoyut = (golgeler as unknown as Record<string, [number, number]>)[urun.id]
 
   const kutu = useMemo(() => new THREE.Box3().setFromObject(nesne), [nesne])
   const kutuBoyut = useMemo(() => kutu.getSize(new THREE.Vector3()), [kutu])
   const kutuMerkez = useMemo(() => kutu.getCenter(new THREE.Vector3()), [kutu])
 
+  const invalidate = useThree((st) => st.invalidate)
   useEffect(() => {
     nesne.traverse((o) => {
       const m = o as THREE.Mesh
@@ -143,15 +164,18 @@ function UrunNesnesi({ urun, ornek, renk, gorunur, odakta, ustunde, setUstunde, 
         if (mat.name === 'ANA') mat.color.set(renk)
       }
     })
-  }, [nesne, renk])
+    invalidate()
+  }, [nesne, renk, invalidate])
 
   const vurgu = ustunde && !odakta
-  useFrame((_, dt) => {
-    // hover'da hafif yukselme
+  useFrame((st, dt) => {
+    // hover'da hafif yukselme (yalnizca hareket varken yeni kare istenir)
     const g = grup.current
     if (!g) return
     const hedefY = (k[3] ?? 0) + (vurgu ? 0.03 : 0)
+    if (Math.abs(g.position.y - hedefY) < 0.0005) return
     g.position.y = THREE.MathUtils.damp(g.position.y, hedefY, 10, dt)
+    st.invalidate()
   })
 
   const grup = useRef<THREE.Group>(null)
@@ -169,6 +193,12 @@ function UrunNesnesi({ urun, ornek, renk, gorunur, odakta, ustunde, setUstunde, 
   return (
     <group ref={grup} position={[k[0], k[3] ?? 0, k[1]]} rotation={[0, THREE.MathUtils.degToRad(k[2] ?? 0), 0]} visible={gorunur}>
       <primitive object={nesne} />
+      {golgeBoyut && (k[3] ?? 0) < 1 && (
+        <mesh rotation-x={-Math.PI / 2} position-y={0.004 - (vurgu ? 0.03 : 0)} renderOrder={1}>
+          <planeGeometry args={golgeBoyut} />
+          <meshBasicMaterial color="#000" alphaMap={golgeDoku} transparent opacity={0.82} depthWrite={false} toneMapped={false} />
+        </mesh>
+      )}
       {gorunur && !odakta && (
         <mesh
           position={kutuMerkez}
@@ -209,7 +239,7 @@ function kolay(t: number) {
 
 function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
   const kontrol = useRef<OrbitControlsImpl>(null)
-  const { camera, size } = useThree()
+  const { camera, size, invalidate } = useThree()
   const anim = useRef({ t: 1, p0: new THREE.Vector3(), h0: new THREE.Vector3() })
   const ofset = useRef({ x: 0, y: 0 })
 
@@ -217,13 +247,17 @@ function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
     const c = kontrol.current
     if (!c) return
     anim.current = { t: 0, p0: camera.position.clone(), h0: c.target.clone() }
-  }, [gorus, camera])
+    invalidate()
+  }, [gorus, camera, invalidate])
+  useEffect(() => invalidate(), [panelAcik, invalidate])
 
-  useFrame((_, dt) => {
+  useFrame((st, dt) => {
     const c = kontrol.current
     if (!c) return
     const a = anim.current
+    let devam = false
     if (a.t < 1) {
+      devam = true
       a.t = Math.min(1, a.t + dt / 1.15)
       const e = kolay(a.t)
       camera.position.lerpVectors(a.p0, gorus.pos, e)
@@ -236,8 +270,10 @@ function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
     const masaustu = size.width > 900
     const hx = panelAcik && masaustu ? Math.min(420, size.width * 0.36) / 2 : 0
     const hy = panelAcik && !masaustu ? -size.height * 0.24 : 0
+    if (Math.abs(ofset.current.x - hx) > 0.3 || Math.abs(ofset.current.y - hy) > 0.3) devam = true
     ofset.current.x = THREE.MathUtils.damp(ofset.current.x, hx, 6, dt)
     ofset.current.y = THREE.MathUtils.damp(ofset.current.y, hy, 6, dt)
+    if (devam) st.invalidate()
     if (Math.abs(ofset.current.x) > 0.5 || Math.abs(ofset.current.y) > 0.5) {
       persp.setViewOffset(size.width, size.height, ofset.current.x, -ofset.current.y, size.width, size.height)
     } else if (persp.view) {
@@ -266,50 +302,23 @@ function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
 }
 
 /* ---------- Isiklar ---------- */
-function Isiklar({ merkez }: { merkez: THREE.Vector3 }) {
-  const isik = useRef<THREE.DirectionalLight>(null)
-  const hedef = useMemo(() => new THREE.Object3D(), [])
-  useFrame((_, dt) => {
-    const l = isik.current
-    if (!l) return
-    const k = 4
-    l.position.x = THREE.MathUtils.damp(l.position.x, merkez.x + 2.5, k, dt)
-    l.position.z = THREE.MathUtils.damp(l.position.z, merkez.z + 3.5, k, dt)
-    hedef.position.x = THREE.MathUtils.damp(hedef.position.x, merkez.x, k, dt)
-    hedef.position.z = THREE.MathUtils.damp(hedef.position.z, merkez.z, k, dt)
-    hedef.updateMatrixWorld()
-  })
+// Urunler, magaza tavanindaki LED seritlerini taklit eden bir ortam haritasiyla aydinlatilir.
+// Golgeler ve ortam kapatma Blender'da pisirildigi icin gercek zamanli golge haritasi yok.
+function Isiklar() {
   return (
-    <>
-      <hemisphereLight args={['#fff6ea', '#8f8272', 0.35]} />
-      <primitive object={hedef} />
-      <directionalLight
-        ref={isik}
-        position={[2.5, 7, 2]}
-        target={hedef}
-        intensity={2.4}
-        color="#fff1dc"
-        castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.025}
-        shadow-camera-left={-7}
-        shadow-camera-right={7}
-        shadow-camera-top={7}
-        shadow-camera-bottom={-7}
-        shadow-camera-near={0.5}
-        shadow-camera-far={20}
-      />
-      <Environment resolution={256} frames={1}>
-        <color attach="background" args={['#d9d2c8']} />
-        {[-6, -2, 2, 6].map((x) => (
-          <Lightformer key={x} form="rect" intensity={2.2} color="#fff4e6" position={[x, 4, 0]} rotation-x={Math.PI / 2} scale={[2.5, 8, 1]} />
-        ))}
-        <Lightformer form="rect" intensity={1.2} color="#ffffff" position={[0, 2, 6]} scale={[12, 3, 1]} />
-        <Lightformer form="rect" intensity={0.6} color="#ffd9b0" position={[-8, 2, 0]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
-        <Lightformer form="rect" intensity={0.5} color="#dfe8ff" position={[8, 2, 0]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
-      </Environment>
-    </>
+    <Environment resolution={128} frames={1}>
+      <color attach="background" args={['#cfc8bd']} />
+      {[-6, -2, 2, 6].map((x) => (
+        <Lightformer key={x} form="rect" intensity={2.6} color="#fff4e6" position={[x, 4, 0]} rotation-x={Math.PI / 2} scale={[2.5, 8, 1]} />
+      ))}
+      <Lightformer form="rect" intensity={1.6} color="#ffffff" position={[2, 2.5, 6]} scale={[12, 3, 1]} />
+      <Lightformer form="rect" intensity={0.7} color="#ffd9b0" position={[-8, 2, 0]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
+      <Lightformer form="rect" intensity={0.5} color="#dfe8ff" position={[8, 2, 0]} rotation-y={-Math.PI / 2} scale={[10, 3, 1]} />
+      <mesh position={[0, -2, 0]} rotation-x={-Math.PI / 2} scale={30}>
+        <planeGeometry />
+        <meshBasicMaterial color="#6f655a" />
+      </mesh>
+    </Environment>
   )
 }
 
@@ -365,8 +374,6 @@ export default function Scene({ data, bolum, odak, renkler, onSec, panelAcik, do
     p.updateProjectionMatrix()
   }, [size, camera])
 
-  const isikMerkez = useMemo(() => (gorus.odak ? gorus.hedef.clone() : new THREE.Vector3(b.merkezX, 0, -1.5)), [gorus, b.merkezX])
-
   const odakUrun = odak ? data.urunler.find((u) => u.id === odak.id) : null
   const odakTaban = useMemo(() => {
     if (!odak || !odakUrun) return null
@@ -376,7 +383,7 @@ export default function Scene({ data, bolum, odak, renkler, onSec, panelAcik, do
 
   return (
     <>
-      <Isiklar merkez={isikMerkez} />
+      <Isiklar />
       <Magaza gorunur={!odak} />
       {data.urunler.map((u) =>
         u.konumlar.map((_, i) => {
@@ -388,7 +395,7 @@ export default function Scene({ data, bolum, odak, renkler, onSec, panelAcik, do
               urun={u}
               ornek={i}
               renk={secenek?.renk ?? '#ffffff'}
-              gorunur={!odak || anahtar === odakAnahtar}
+              gorunur={odak ? anahtar === odakAnahtar : Math.abs(u.konumlar[i][0] - b.merkezX) < CIZIM_MESAFESI}
               odakta={anahtar === odakAnahtar}
               ustunde={ustunde === anahtar}
               setUstunde={setUstunde}
@@ -401,11 +408,10 @@ export default function Scene({ data, bolum, odak, renkler, onSec, panelAcik, do
       )}
       {odak && odakTaban && (
         <group position={[gorus.hedef.x, odakTaban.y, gorus.hedef.z]}>
-          <mesh rotation-x={-Math.PI / 2} position-y={-0.002} receiveShadow>
+          <mesh rotation-x={-Math.PI / 2} position-y={-0.002}>
             <circleGeometry args={[Math.max(2.5, gorus.yaricap * 3), 64]} />
-            <meshStandardMaterial color="#ebe6df" roughness={0.9} />
+            <meshStandardMaterial color="#ebe6df" roughness={0.9} envMapIntensity={0.8} />
           </mesh>
-          <ContactShadows position-y={0.001} scale={Math.max(3, gorus.yaricap * 3.2)} blur={2.4} opacity={0.55} far={2} resolution={512} />
         </group>
       )}
       <KameraRig gorus={gorus} panelAcik={panelAcik} />
@@ -414,3 +420,4 @@ export default function Scene({ data, bolum, odak, renkler, onSec, panelAcik, do
 }
 
 useGLTF.preload(MAGAZA)
+useTexture.preload(ISIK_HARITASI)

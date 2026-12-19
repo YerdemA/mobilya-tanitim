@@ -1,4 +1,5 @@
 import bpy, sys, os, math
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from mathutils import Vector
 ids = sys.argv[sys.argv.index('--') + 1:]
 pub = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'public', 'models')
@@ -9,6 +10,17 @@ for pid in ids:
     sc = bpy.context.scene
     bpy.ops.import_scene.gltf(filepath=os.path.join(pub, pid + '.glb'))
     obs = [o for o in sc.objects if o.type == 'MESH']
+    for o in obs:
+        for m in o.data.materials:
+            if m and m.name.startswith('ANA'):
+                nt = m.node_tree
+                b = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
+                inp = b.inputs['Base Color']
+                if inp.links:
+                    src = inp.links[0].from_socket
+                    mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'
+                    mx.inputs['Factor'].default_value = 1; mx.inputs[7].default_value = (0.42, 0.38, 0.33, 1)
+                    nt.links.new(src, mx.inputs[6]); nt.links.new(mx.outputs[2], inp)
     pts = [o.matrix_world @ Vector(c) for o in obs for c in o.bound_box]
     mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     mx = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
@@ -23,7 +35,8 @@ for pid in ids:
     cam = bpy.data.cameras.new('c'); co = bpy.data.objects.new('c', cam); sc.collection.objects.link(co); sc.camera = co
     co.location = c + Vector((1.3 * r, -2.6 * r, 1.1 * r)); cam.lens = 50
     co.rotation_euler = (c - co.location).to_track_quat('-Z', 'Y').to_euler()
-    sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.device = 'CPU'; sc.cycles.use_denoising = True
-    sc.render.resolution_x = 640; sc.render.resolution_y = 480
+    import build as _b; _b.gpu_ayarla();
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 48; sc.cycles.device = 'GPU'; sc.cycles.use_denoising = True
+    sc.render.resolution_x = 960; sc.render.resolution_y = 720
     sc.render.filepath = os.path.join(outd, pid + '.png')
     bpy.ops.render.render(write_still=True)

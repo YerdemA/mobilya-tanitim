@@ -20,3 +20,12 @@ for f in out/glb_raw/*.glb; do
     --simplify false --instance false --palette false >/dev/null
   echo "optimize: $(basename "$f")"
 done
+# pisirilmis zemin golgelerini yumusat, magaza isik haritasini webp'ye cevir
+python - <<'PY'
+from PIL import Image, ImageFilter
+import glob
+for f in glob.glob('../public/models/*_golge.png'):
+    Image.open(f).convert('L').filter(ImageFilter.GaussianBlur(2.2)).save(f, optimize=True)
+lm = Image.open('out/magaza_lm.png').convert('RGB').filter(ImageFilter.GaussianBlur(1.2))
+lm.save('../public/models/magaza_lm.webp', quality=88, method=6)
+PY
