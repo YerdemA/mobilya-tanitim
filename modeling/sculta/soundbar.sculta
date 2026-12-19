@@ -1,0 +1,11 @@
+# Soundbar + kablosuz subwoofer
+bar = box(0.96, 0.10, 0.065, z0=0.0) | bevel(vertical, 0.03, segs=4) | bevel(top_rim, 0.012, segs=2)
+  | mat("ANA", color=(0.12, 0.12, 0.13), metallic=0.1, roughness=0.7)
+izgara = box(0.90, 0.004, 0.045, at=(0, -0.0505, 0.033)) | mat("kumas_izgara", color=(0.08, 0.08, 0.09), roughness=0.95)
+ust_panel = box(0.2, 0.05, 0.003, at=(0, 0, 0.066)) | mat("cam_siyah", color=(0.02, 0.02, 0.025), metallic=0.1, roughness=0.04)
+sub = box(0.22, 0.36, 0.40, z0=0.0) | bevel(vertical, 0.025, segs=3) | bevel(top_rim, 0.01) | move(0.75, 0.05, 0)
+  | mat("ANA", color=(0.12, 0.12, 0.13), metallic=0.1, roughness=0.7)
+sub_hoparlor = revolve([(0.0, 0.0), (0.03, 0.0), (0.09, 0.025), (0.095, 0.03), (0.0, 0.03)], segs=48) | rot(-90, 0, 0) | move(0.75, -0.16, 0.2)
+  | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)
+led = box(0.03, 0.003, 0.004, at=(0, -0.052, 0.008))
+  | mat("led_beyaz", color=(1.0, 1.0, 1.0), emissive=(0.9, 0.95, 1.0), emissive_strength=2.0)

@@ -1,0 +1,18 @@
+# Solo bulasik makinesi
+W = 0.60
+D = 0.60
+H = 0.85
+govde = box(W, D - 0.03, H - 0.02, z0=0.02) | move(0, 0.015, 0) | bevel(vertical, 0.015, segs=2) | bevel(top_rim, 0.008)
+  | mat("ANA", color=(0.78, 0.79, 0.81), metallic=0.85, roughness=0.3)
+kapak = box(W - 0.004, 0.04, H - 0.10, z0=0.07) | move(0, -D/2 + 0.02, 0) | bevel(all, 0.008, segs=2)
+  | mat("ANA", color=(0.78, 0.79, 0.81), metallic=0.85, roughness=0.3)
+panel = box(W - 0.004, 0.042, 0.10, z0=H - 0.11) | move(0, -D/2 + 0.019, 0) | bevel(all, 0.008, segs=2)
+  | mat("panel_siyah", color=(0.05, 0.05, 0.06), metallic=0.3, roughness=0.12)
+tus = box(0.03, 0.006, 0.012, at=[(-0.20 + i * 0.05, -D/2 - 0.004, H - 0.06) for i in range(6)])
+  | mat("led_beyaz", color=(1.0, 1.0, 1.0), emissive=(0.9, 0.95, 1.0), emissive_strength=2.0)
+ekran_led = text3d("2:45", height=0.024, depth=0.003) | rot(90, 0, 0) | move(0.17, -D/2 - 0.004, H - 0.072)
+  | mat("led_mavi", color=(0.4, 0.75, 1.0), emissive=(0.35, 0.7, 1.0), emissive_strength=3.0)
+kulp = box(0.36, 0.035, 0.025, at=(0, -D/2 - 0.022, H - 0.135)) | bevel(all, 0.01, segs=3)
+  | mat("krom", color=(0.80, 0.81, 0.83), metallic=1.0, roughness=0.18)
+supurgelik = box(W - 0.02, 0.03, 0.06, z0=0.005) | move(0, -D/2 + 0.04, 0)
+  | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)

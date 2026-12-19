@@ -1,0 +1,20 @@
+# Sandik tipi derin dondurucu
+W = 1.12
+D = 0.66
+H = 0.86
+govde = box(W, D, H - 0.10, z0=0.05) | bevel(vertical, 0.04, segs=4)
+  | mat("ANA", color=(0.95, 0.95, 0.95), metallic=0.1, roughness=0.32)
+kapak = box(W + 0.006, D + 0.006, 0.07, z0=H - 0.07) | bevel(vertical, 0.042, segs=4) | bevel(top_rim, 0.02, segs=3)
+  | mat("ANA", color=(0.95, 0.95, 0.95), metallic=0.1, roughness=0.32)
+conta = box(W - 0.01, D - 0.01, 0.012, z0=H - 0.082) | bevel(vertical, 0.04, segs=4)
+  | mat("plastik_gri", color=(0.35, 0.36, 0.38), roughness=0.55)
+kulp = box(0.34, 0.035, 0.035, at=(0, -D/2 - 0.012, H - 0.06)) | bevel(all, 0.012, segs=3)
+  | mat("plastik_gri", color=(0.35, 0.36, 0.38), roughness=0.55)
+panel = box(0.22, 0.008, 0.05, at=(W/2 - 0.2, -D/2 - 0.002, 0.12)) | bevel(vertical, 0.004)
+  | mat("ekran_panel", color=(0.03, 0.03, 0.035), metallic=0.2, roughness=0.08)
+led = box(0.012, 0.006, 0.012, at=[(W/2 - 0.27, -D/2 - 0.005, 0.12), (W/2 - 0.23, -D/2 - 0.005, 0.12)])
+  | mat("led_yesil", color=(0.3, 1.0, 0.4), emissive=(0.2, 1.0, 0.35), emissive_strength=3.0)
+taban = box(W - 0.04, D - 0.04, 0.05, z0=0.0) | bevel(vertical, 0.03, segs=3)
+  | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)
+izgara = box(0.18, 0.01, 0.12, at=(-W/2 + 0.12, -D/2 - 0.002, 0.12)) | cut(box(0.014, 0.05, 0.09), at=[(-W/2 + 0.06 + i * 0.024, -D/2 - 0.002, 0.12) for i in range(6)])
+  | mat("plastik_gri", color=(0.35, 0.36, 0.38), roughness=0.55)

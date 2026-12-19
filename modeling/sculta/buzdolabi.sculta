@@ -1,0 +1,27 @@
+# No-Frost alttan donduruculu buzdolabi  (Z-up, metre, on yuz -Y)
+W = 0.70
+D = 0.68
+H = 1.86
+govde = box(W - 0.012, D - 0.06, H - 0.03, z0=0.03) | move(0, 0.03, 0)
+  | bevel(vertical, 0.025, segs=3)
+  | mat("ANA", color=(0.90, 0.91, 0.92), metallic=0.55, roughness=0.28)
+kapak_ust = box(W, 0.055, 1.17, z0=0.665) | move(0, -D/2 + 0.03, 0)
+  | bevel(all, 0.012, segs=3)
+  | mat("ANA", color=(0.90, 0.91, 0.92), metallic=0.55, roughness=0.28)
+kapak_alt = box(W, 0.055, 0.615, z0=0.04) | move(0, -D/2 + 0.03, 0)
+  | bevel(all, 0.012, segs=3)
+  | mat("ANA", color=(0.90, 0.91, 0.92), metallic=0.55, roughness=0.28)
+_ku = box(0.03, 0.05, 0.62) | bevel(all, 0.012, segs=3)
+_kb = box(0.022, 0.06, 0.03)
+kulp = union([_ku | move(W/2 - 0.06, -D/2 - 0.045, 1.20),
+              _kb | move(W/2 - 0.06, -D/2 - 0.02, 0.92),
+              _kb | move(W/2 - 0.06, -D/2 - 0.02, 1.48),
+              box(0.46, 0.05, 0.03) | bevel(all, 0.012, segs=3) | move(0, -D/2 - 0.045, 0.60),
+              _kb | move(-0.20, -D/2 - 0.02, 0.60),
+              _kb | move(0.20, -D/2 - 0.02, 0.60)])
+  | mat("krom", color=(0.80, 0.81, 0.83), metallic=1.0, roughness=0.18)
+panel = box(0.16, 0.006, 0.05, at=(0, -D/2 - 0.0015, 1.70)) | bevel(vertical, 0.004)
+  | mat("ekran_panel", color=(0.03, 0.03, 0.035), metallic=0.2, roughness=0.08)
+panel_led = box(0.10, 0.004, 0.012, at=(0, -D/2 - 0.004, 1.70))
+  | mat("led_mavi", color=(0.4, 0.75, 1.0), emissive=(0.35, 0.7, 1.0), emissive_strength=3.0)
+ayak = box(W - 0.08, D - 0.12, 0.035, z0=0.0) | mat("plastik_siyah", color=(0.05, 0.05, 0.05), roughness=0.6)

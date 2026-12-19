@@ -1,0 +1,10 @@
+# Modern TV unitesi: ceviz govde, lake kapaklar, metal ayak
+W = 1.80
+D = 0.42
+govde = box(W, D, 0.44, z0=0.14) | bevel(all, 0.006, segs=2)
+  | mat("ahsap_ceviz", color=(0.36, 0.22, 0.13), roughness=0.55)
+kapak = [box(0.585, 0.02, 0.40, at=(x, -D/2 - 0.006, 0.36)) | bevel(all, 0.004, segs=2) for x in [-0.595, 0.0, 0.595]]
+  | mat("ANA", color=(0.88, 0.86, 0.82), roughness=0.45)
+oluk = box(W - 0.04, 0.03, 0.02, at=(0, -D/2 - 0.008, 0.555)) | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)
+ayak = box(0.03, 0.03, 0.16, at=[(-0.82, -0.15, 0.075), (-0.82, 0.15, 0.075), (0.82, -0.15, 0.075), (0.82, 0.15, 0.075)])
+  | mat("metal_siyah", color=(0.05, 0.05, 0.05), metallic=0.8, roughness=0.4)

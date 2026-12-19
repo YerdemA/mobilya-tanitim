@@ -1,0 +1,13 @@
+# 65 inc 4K televizyon
+W = 1.45
+Hs = 0.835
+panel = box(W, 0.028, Hs, z0=0.075) | bevel(vertical, 0.006, segs=2)
+  | mat("ANA", color=(0.10, 0.10, 0.11), metallic=0.7, roughness=0.3)
+arka = box(W - 0.3, 0.05, Hs - 0.35, z0=0.22) | move(0, 0.035, 0) | bevel(all, 0.02, segs=3)
+  | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)
+ekran = box(W - 0.016, 0.004, Hs - 0.03, z0=0.095) | move(0, -0.0145, 0)
+  | mat("ekran", color=(0.02, 0.02, 0.025), metallic=0.0, roughness=0.05)
+ayak = [box(0.05, 0.26, 0.012, at=(x, 0.0, 0.006)) | bevel(vertical, 0.02, segs=3) for x in [-0.6, 0.6]] + [box(0.035, 0.02, 0.09, at=(x, 0.0, 0.05)) for x in [-0.6, 0.6]]
+  | mat("krom_koyu", color=(0.22, 0.23, 0.25), metallic=0.9, roughness=0.25)
+logo_led = box(0.012, 0.004, 0.006, at=(0, -0.016, 0.083))
+  | mat("led_beyaz", color=(1.0, 1.0, 1.0), emissive=(0.9, 0.95, 1.0), emissive_strength=2.0)

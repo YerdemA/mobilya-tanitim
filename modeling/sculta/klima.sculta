@@ -1,0 +1,14 @@
+# Duvar tipi split klima ic unite (profil X boyunca)
+W = 0.92
+_prof = [(0.0, 0.0), (0.0, 0.30), (-0.16, 0.30), (-0.205, 0.28), (-0.225, 0.22), (-0.225, 0.08), (-0.20, 0.025), (-0.15, 0.0)]
+govde = extrude2d(_prof, -W/2, W/2) | rot(90, 0, 90) | smooth(30)
+  | mat("ANA", color=(0.97, 0.97, 0.97), metallic=0.0, roughness=0.25)
+govde = govde | move(0, 0.11, 0)
+kanat = box(W - 0.08, 0.07, 0.01, at=(0, -0.095, 0.012)) | rot(-18, 0, 0) | move(0, 0, 0) | bevel(all, 0.004)
+  | mat("panel_gri", color=(0.82, 0.83, 0.85), metallic=0.1, roughness=0.3)
+yarik = box(W - 0.06, 0.05, 0.012, at=(0, -0.055, 0.004))
+  | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)
+ekran = box(0.09, 0.004, 0.025, at=(0.30, -0.1155, 0.10))
+  | mat("ekran_panel", color=(0.03, 0.03, 0.035), metallic=0.2, roughness=0.08)
+ekran_led = text3d("24", height=0.016, depth=0.002) | rot(90, 0, 0) | move(0.29, -0.1185, 0.093)
+  | mat("led_mavi", color=(0.4, 0.75, 1.0), emissive=(0.35, 0.7, 1.0), emissive_strength=3.0)

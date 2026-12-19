@@ -1,0 +1,14 @@
+# Aynali sifonyer
+W = 1.20
+govde = box(W, 0.45, 0.70, z0=0.12) | bevel(all, 0.008, segs=2)
+  | mat("ahsap_mese", color=(0.72, 0.58, 0.42), roughness=0.6)
+cekmece = [box(0.575, 0.02, 0.21, at=(x, -0.23, z)) | bevel(all, 0.004, segs=2) for (x, z) in [(-0.293, 0.24), (-0.293, 0.465), (-0.293, 0.69), (0.293, 0.24), (0.293, 0.465), (0.293, 0.69)]]
+  | mat("ANA", color=(0.90, 0.89, 0.86), roughness=0.45)
+kulp = [box(0.12, 0.02, 0.014, at=(x, -0.247, z + 0.06)) | bevel(all, 0.005, segs=2) for (x, z) in [(-0.293, 0.24), (-0.293, 0.465), (-0.293, 0.69), (0.293, 0.24), (0.293, 0.465), (0.293, 0.69)]]
+  | mat("altin", color=(0.85, 0.68, 0.38), metallic=1.0, roughness=0.25)
+ayak = [cone(0.02, 0.013, 0.13, at=(x, y, 0.06)) for (x, y) in [(-0.55, -0.18), (-0.55, 0.18), (0.55, -0.18), (0.55, 0.18)]]
+  | mat("altin", color=(0.85, 0.68, 0.38), metallic=1.0, roughness=0.25)
+ayna_cerceve = cyl(0.42, 0.03, segs=96, axis=y, at=(0, 0.17, 1.10)) | scale(1, 1, 1.2) | bevel(outer_rim, 0.008, segs=2)
+  | mat("altin", color=(0.85, 0.68, 0.38), metallic=1.0, roughness=0.25)
+ayna = cyl(0.395, 0.006, segs=96, axis=y, at=(0, 0.151, 1.10)) | scale(1, 1, 1.2)
+  | mat("ayna", color=(0.92, 0.94, 0.95), metallic=1.0, roughness=0.02)

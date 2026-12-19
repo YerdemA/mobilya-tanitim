@@ -1,0 +1,9 @@
+# Iki cekmeceli komodin
+govde = box(0.50, 0.40, 0.42, z0=0.16) | bevel(all, 0.008, segs=2)
+  | mat("ahsap_mese", color=(0.72, 0.58, 0.42), roughness=0.6)
+cekmece = [box(0.46, 0.02, 0.185, at=(0, -0.205, z)) | bevel(all, 0.004, segs=2) for z in [0.27, 0.47]]
+  | mat("ANA", color=(0.90, 0.89, 0.86), roughness=0.45)
+kulp = [box(0.14, 0.02, 0.014, at=(0, -0.222, z)) | bevel(all, 0.005, segs=2) for z in [0.30, 0.50]]
+  | mat("altin", color=(0.85, 0.68, 0.38), metallic=1.0, roughness=0.25)
+ayak = [cone(0.018, 0.012, 0.17, at=(x, y, 0.08)) for (x, y) in [(-0.21, -0.15), (-0.21, 0.15), (0.21, -0.15), (0.21, 0.15)]]
+  | mat("altin", color=(0.85, 0.68, 0.38), metallic=1.0, roughness=0.25)

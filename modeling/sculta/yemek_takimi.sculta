@@ -1,0 +1,14 @@
+# Yemek masasi + 6 sandalye
+L = 1.90
+Wd = 0.95
+masa = box(L, Wd, 0.04, z0=0.73) | bevel(all, 0.01, segs=3)
+  | mat("ahsap_ceviz", color=(0.36, 0.22, 0.13), roughness=0.55)
+masa_ayak = [extrude2d([(-0.25, 0.0), (0.25, 0.0), (0.04, 0.73), (-0.04, 0.73)], -0.03, 0.03) | rot(90, 0, 90) | move(x, 0, 0) for x in [-0.65, 0.65]] + [box(1.34, 0.05, 0.05, at=(0, 0, 0.62))]
+  | mat("metal_siyah", color=(0.05, 0.05, 0.05), metallic=0.8, roughness=0.4)
+def oturak(x, y, r) = box(0.46, 0.46, 0.07, at=(0, 0, 0.47)) | bevel(all, 0.025, segs=3) | add(box(0.44, 0.06, 0.42, at=(0, 0.21, 0.74)) | rot(-8, 0, 0) | bevel(all, 0.025, segs=3)) | rot(0, 0, r) | move(x, y, 0)
+def iskelet(x, y, r) = [box(0.03, 0.03, 0.45, at=(sx * 0.2, sy * 0.2, 0.22)) for (sx, sy) in [(-1, -1), (1, -1)]] + [box(0.03, 0.03, 0.88, at=(sx * 0.2, 0.2, 0.44)) for sx in [-1, 1]] | rot(0, 0, r) | move(x, y, 0)
+_pos = [(-0.55, -0.72, 0), (0.0, -0.72, 0), (0.55, -0.72, 0), (-0.55, 0.72, 180), (0.0, 0.72, 180), (0.55, 0.72, 180)]
+sandalye = [oturak(x, y, r) for (x, y, r) in _pos]
+  | mat("ANA", color=(0.55, 0.60, 0.52), roughness=0.9)
+sandalye_ayak = [iskelet(x, y, r) for (x, y, r) in _pos]
+  | mat("metal_siyah", color=(0.05, 0.05, 0.05), metallic=0.8, roughness=0.4)

@@ -1,0 +1,6 @@
+# Mermer tablali yuvarlak orta sehpa
+tabla = cyl(0.45, 0.03, segs=96, z0=0.40) | bevel(top_rim, 0.008, segs=3) | bevel(bottom_rim, 0.006, segs=2)
+  | mat("mermer", color=(0.94, 0.93, 0.91), roughness=0.15)
+alt_tabla = cyl(0.33, 0.02, segs=96, z0=0.12) | mat("ANA", color=(0.30, 0.20, 0.12), roughness=0.5)
+ayak = [tube([(0.36 * cos(a), 0.36 * sin(a), 0.40), (0.30 * cos(a), 0.30 * sin(a), 0.0)], r=0.012) for a in [0.6, 0.6 + 2.0944, 0.6 + 4.1888]] + [torus(0.335, 0.01, segs=96, rings=12, z0=0.125)]
+  | mat("altin", color=(0.85, 0.68, 0.38), metallic=1.0, roughness=0.25)

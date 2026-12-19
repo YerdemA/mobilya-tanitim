@@ -1,0 +1,12 @@
+# Lidarli robot supurge
+govde = cyl(0.175, 0.075, segs=96, z0=0.012) | bevel(top_rim, 0.012, segs=3) | bevel(bottom_rim, 0.01, segs=2)
+  | mat("ANA", color=(0.95, 0.95, 0.96), metallic=0.1, roughness=0.25)
+kapak = cyl(0.15, 0.006, segs=96, z0=0.085) | mat("cam_siyah", color=(0.02, 0.02, 0.025), metallic=0.1, roughness=0.04)
+lidar = cyl(0.042, 0.026, segs=48, at=(0, 0.06, 0.103)) | bevel(top_rim, 0.006, segs=2)
+  | mat("ANA", color=(0.95, 0.95, 0.96), metallic=0.1, roughness=0.25)
+tampon = pipe(0.178, 0.168, 0.05) | intersect(box(0.4, 0.2, 0.2, at=(0, -0.1, 0))) | move(0, 0, 0.045)
+  | mat("plastik_gri", color=(0.35, 0.36, 0.38), roughness=0.55)
+tus = cyl(0.014, 0.004, segs=32, at=(0, -0.05, 0.091))
+  | mat("led_mavi", color=(0.4, 0.75, 1.0), emissive=(0.35, 0.7, 1.0), emissive_strength=2.0)
+teker = cyl(0.03, 0.022, segs=32, axis=x, at=[(-0.12, 0, 0.03), (0.12, 0, 0.03)])
+  | mat("plastik_siyah", color=(0.06, 0.06, 0.06), roughness=0.6)

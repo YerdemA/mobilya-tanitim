@@ -1,0 +1,237 @@
+{
+  "firma": {
+    "ad": "Mobilya Evi",
+    "altBaslik": "Mobilya · Beyaz Eşya · Elektronik",
+    "slogan": "Evinizin her köşesi için tek adres",
+    "tanitim": "1998'den beri ailelerin yuvasını güzelleştiriyoruz. Oturma grubundan yatak odasına, beyaz eşyadan elektroniğe kadar yüzlerce ürünü showroom'umuzda deneyimleyin. Şimdi mağazamızı 3 boyutlu olarak gezebilir, beğendiğiniz ürünü her açıdan inceleyebilirsiniz.",
+    "ozellikler": [
+      { "baslik": "Ücretsiz Teslimat & Kurulum", "metin": "Şehir içi tüm siparişlerde" },
+      { "baslik": "12 Aya Varan Taksit", "metin": "Tüm kredi kartlarına" },
+      { "baslik": "2 Yıl Garanti", "metin": "Tüm mobilya ürünlerinde" }
+    ],
+    "telefon": "+90 (212) 000 00 00",
+    "telefonLink": "+902120000000",
+    "whatsapp": "905000000000",
+    "adres": "Örnek Mah. Mobilyacılar Cad. No: 1, İlçe / İl",
+    "haritaLink": "https://www.google.com/maps/search/?api=1&query=mobilya",
+    "eposta": "info@ornekmobilya.com",
+    "calismaSaatleri": "Pazartesi – Cumartesi 09:00 – 20:00 · Pazar 11:00 – 18:00"
+  },
+  "taksit": {
+    "aciklama": "Vade farkı kart ve banka kampanyalarına göre değişebilir.",
+    "secenekler": [
+      { "ay": 1, "vadeFarki": 0 },
+      { "ay": 3, "vadeFarki": 0 },
+      { "ay": 6, "vadeFarki": 0.06 },
+      { "ay": 9, "vadeFarki": 0.1 },
+      { "ay": 12, "vadeFarki": 0.15 }
+    ]
+  },
+  "bolumler": [
+    { "id": "oturma", "ad": "Oturma Odası", "aciklama": "Koltuk takımları, köşe koltuklar ve tamamlayıcılar", "merkezX": 0 },
+    { "id": "yatak", "ad": "Yatak Odası", "aciklama": "Yatak, gardırop, komodin ve şifonyer", "merkezX": 10 },
+    { "id": "yemek", "ad": "Yemek Odası", "aciklama": "Yemek takımları, vitrin ve konsollar", "merkezX": 20 },
+    { "id": "beyaz-esya", "ad": "Beyaz Eşya", "aciklama": "Buzdolabı, derin dondurucu, çamaşır ve bulaşık makinesi, fırın", "merkezX": 30 },
+    { "id": "elektronik", "ad": "Elektronik & Klima", "aciklama": "Televizyon, ses sistemi, klima ve akıllı ev ürünleri", "merkezX": 40 }
+  ],
+  "urunler": [
+    {
+      "id": "kose_koltuk", "bolum": "oturma", "ad": "Lena Köşe Koltuk", "kategori": "Köşe Koltuk",
+      "konumlar": [[-0.6, -2.35, 0]],
+      "fiyat": 84900, "eskiFiyat": 99900, "etiket": "Çok Satan",
+      "aciklama": "Geniş şezlonglu, yatak özellikli modern köşe koltuk. Silinebilir, leke tutmaz kumaş.",
+      "ozellikler": [["Ölçü", "323 × 183 × 107 cm"], ["Oturum Yüksekliği", "45 cm"], ["İskelet", "Kurutulmuş gürgen"], ["Sünger", "32 DNS soft"], ["Kumaş", "Leke tutmaz, silinebilir"], ["Garanti", "2 yıl"]],
+      "secenekTuru": "Kumaş",
+      "secenekler": [{ "ad": "Bej", "renk": "#d8cbb5" }, { "ad": "Antrasit", "renk": "#5b5e63" }, { "ad": "Zeytin", "renk": "#8a8f6a" }, { "ad": "Lacivert", "renk": "#3e4a63" }, { "ad": "Kiremit", "renk": "#b4705a" }]
+    },
+    {
+      "id": "kanepe", "bolum": "oturma", "ad": "Nova Üçlü Kanepe", "kategori": "Kanepe",
+      "konumlar": [[-3.95, 0.2, 90]],
+      "fiyat": 42500, "eskiFiyat": 48900,
+      "aciklama": "Yumuşak minderli, ahşap ayaklı üçlü kanepe. Takımın diğer parçalarıyla kombinlenebilir.",
+      "ozellikler": [["Ölçü", "233 × 103 × 85 cm"], ["Oturum", "3 kişilik"], ["Ayak", "Masif ceviz"], ["Minder", "Fermuarlı, yıkanabilir kılıf"], ["Garanti", "2 yıl"]],
+      "secenekTuru": "Kumaş",
+      "secenekler": [{ "ad": "Krem", "renk": "#e6ddcb" }, { "ad": "Gri", "renk": "#9a9b9c" }, { "ad": "Hardal", "renk": "#c99a3e" }, { "ad": "Petrol", "renk": "#3f6b6e" }]
+    },
+    {
+      "id": "berjer", "bolum": "oturma", "ad": "Vera Kadife Berjer", "kategori": "Berjer",
+      "konumlar": [[2.75, -0.35, -50]],
+      "fiyat": 16900,
+      "aciklama": "Kulaklı klasik formun modern yorumu. Kadife kumaş ve masif ahşap ayaklar.",
+      "ozellikler": [["Ölçü", "92 × 90 × 127 cm"], ["Kumaş", "Kadife"], ["Ayak", "Masif ceviz"], ["Garanti", "2 yıl"]],
+      "secenekTuru": "Kadife",
+      "secenekler": [{ "ad": "Zümrüt", "renk": "#2f6b55" }, { "ad": "Gül Kurusu", "renk": "#c08a86" }, { "ad": "Hardal", "renk": "#c8963a" }, { "ad": "Gece Mavisi", "renk": "#2c3a5c" }]
+    },
+    {
+      "id": "puf", "bolum": "oturma", "ad": "Luna Puf", "kategori": "Puf",
+      "konumlar": [[1.35, 0.75, 0]],
+      "fiyat": 4900,
+      "aciklama": "Kapitone detaylı, altın renk kaideli yuvarlak puf.",
+      "ozellikler": [["Ölçü", "Ø62 × 42 cm"], ["Kumaş", "Kadife"], ["Kaide", "Altın renk metal"]],
+      "secenekTuru": "Kadife",
+      "secenekler": [{ "ad": "Gül Kurusu", "renk": "#c08a86" }, { "ad": "Zümrüt", "renk": "#2f6b55" }, { "ad": "Krem", "renk": "#e8dfcf" }]
+    },
+    {
+      "id": "orta_sehpa", "bolum": "oturma", "ad": "Mira Mermer Orta Sehpa", "kategori": "Sehpa",
+      "konumlar": [[-0.6, -0.35, 0]],
+      "fiyat": 8750,
+      "aciklama": "Mermer görünümlü tabla, ceviz alt raf ve altın renk metal iskelet.",
+      "ozellikler": [["Ölçü", "Ø90 × 43 cm"], ["Tabla", "Mermer desenli seramik"], ["Alt Raf", "Ceviz kaplama"], ["İskelet", "Altın renk metal"]],
+      "secenekTuru": "Alt Raf",
+      "secenekler": [{ "ad": "Ceviz", "renk": "#ffffff" }, { "ad": "Siyah", "renk": "#4a4a4a" }]
+    },
+    {
+      "id": "tv_unitesi", "bolum": "oturma", "ad": "Arya TV Ünitesi", "kategori": "TV Ünitesi",
+      "konumlar": [[3.6, -3.25, 0]],
+      "fiyat": 13400,
+      "aciklama": "Ceviz gövde, lake kapaklı, metal ayaklı 180 cm TV ünitesi.",
+      "ozellikler": [["Ölçü", "180 × 44 × 58 cm"], ["Gövde", "Ceviz kaplama"], ["Kapak", "Mat lake"], ["Kapak Sayısı", "3"]],
+      "secenekTuru": "Kapak",
+      "secenekler": [{ "ad": "Kum Beji", "renk": "#e0dbd1" }, { "ad": "Antrasit", "renk": "#3d3f43" }, { "ad": "Adaçayı", "renk": "#9aa894" }]
+    },
+    {
+      "id": "yatak", "bolum": "yatak", "ad": "Selin Kapitone Karyola", "kategori": "Yatak",
+      "konumlar": [[10, -2.35, 0]],
+      "fiyat": 32900, "eskiFiyat": 37500, "etiket": "Yeni",
+      "aciklama": "Dikey kapitone başlıklı, sandıklı karyola. Ortopedik yatak ile birlikte.",
+      "ozellikler": [["Yatak Ölçüsü", "160 × 200 cm"], ["Dış Ölçü", "190 × 224 × 144 cm"], ["Baza", "Amortisörlü sandık"], ["Yatak", "Ortopedik, yaylı"], ["Garanti", "2 yıl"]],
+      "secenekTuru": "Kadife",
+      "secenekler": [{ "ad": "Taş", "renk": "#cfc4b4" }, { "ad": "Gri", "renk": "#8e9196" }, { "ad": "Gece Mavisi", "renk": "#33405e" }, { "ad": "Gül Kurusu", "renk": "#c08a86" }]
+    },
+    {
+      "id": "gardirop", "bolum": "yatak", "ad": "Selin 4 Kapaklı Gardırop", "kategori": "Gardırop",
+      "konumlar": [[5.62, -1.0, 90]],
+      "fiyat": 27800,
+      "aciklama": "Aynalı kapaklı, iç düzeni ayarlanabilir 4 kapaklı gardırop.",
+      "ozellikler": [["Ölçü", "200 × 64 × 220 cm"], ["Gövde", "Meşe kaplama"], ["Ayna", "1 kapak"], ["Kulp", "Altın renk"]],
+      "secenekTuru": "Kapak",
+      "secenekler": [{ "ad": "Kırık Beyaz", "renk": "#e9e6df" }, { "ad": "Antrasit", "renk": "#3d3f43" }, { "ad": "Adaçayı", "renk": "#9aa894" }]
+    },
+    {
+      "id": "komodin", "bolum": "yatak", "ad": "Selin Komodin", "kategori": "Komodin",
+      "konumlar": [[8.62, -3.2, 0], [11.38, -3.2, 0]],
+      "fiyat": 4600,
+      "aciklama": "İki çekmeceli, altın ayaklı komodin.",
+      "ozellikler": [["Ölçü", "50 × 43 × 58 cm"], ["Çekmece", "2 adet, frenli ray"]],
+      "secenekTuru": "Kapak",
+      "secenekler": [{ "ad": "Kırık Beyaz", "renk": "#e9e6df" }, { "ad": "Antrasit", "renk": "#3d3f43" }, { "ad": "Adaçayı", "renk": "#9aa894" }]
+    },
+    {
+      "id": "sifonyer", "bolum": "yatak", "ad": "Selin Aynalı Şifonyer", "kategori": "Şifonyer",
+      "konumlar": [[14.55, -1.2, -90]],
+      "fiyat": 11900,
+      "aciklama": "Altı çekmeceli, oval aynalı şifonyer.",
+      "ozellikler": [["Ölçü", "120 × 48 × 183 cm"], ["Çekmece", "6 adet"], ["Ayna", "Altın çerçeveli oval"]],
+      "secenekTuru": "Kapak",
+      "secenekler": [{ "ad": "Kırık Beyaz", "renk": "#e9e6df" }, { "ad": "Antrasit", "renk": "#3d3f43" }, { "ad": "Adaçayı", "renk": "#9aa894" }]
+    },
+    {
+      "id": "yemek_takimi", "bolum": "yemek", "ad": "Defne Yemek Masası Takımı", "kategori": "Yemek Takımı",
+      "konumlar": [[20, -1.0, 0]],
+      "fiyat": 38500, "eskiFiyat": 44900, "etiket": "Kampanya",
+      "aciklama": "190 cm ceviz masa ve 6 adet döşemeli metal sandalye.",
+      "ozellikler": [["Masa", "190 × 95 × 77 cm"], ["Sandalye", "6 adet"], ["Tabla", "Ceviz kaplama"], ["Ayak", "Siyah metal"]],
+      "secenekTuru": "Sandalye Kumaşı",
+      "secenekler": [{ "ad": "Adaçayı", "renk": "#8d9a86" }, { "ad": "Bej", "renk": "#d6c8b0" }, { "ad": "Antrasit", "renk": "#55585d" }, { "ad": "Hardal", "renk": "#c49a45" }]
+    },
+    {
+      "id": "vitrin", "bolum": "yemek", "ad": "Defne Vitrin", "kategori": "Vitrin",
+      "konumlar": [[17.4, -3.25, 0]],
+      "fiyat": 15600,
+      "aciklama": "Cam raflı, altın çerçeveli kapaklı vitrin.",
+      "ozellikler": [["Ölçü", "100 × 44 × 190 cm"], ["Raf", "2 adet cam raf"], ["Gövde", "Ceviz kaplama"]],
+      "secenekTuru": "Alt Kapak",
+      "secenekler": [{ "ad": "Kum Beji", "renk": "#e0dbd1" }, { "ad": "Antrasit", "renk": "#3d3f43" }]
+    },
+    {
+      "id": "konsol", "bolum": "yemek", "ad": "Defne Aynalı Konsol", "kategori": "Konsol",
+      "konumlar": [[22.7, -3.28, 0]],
+      "fiyat": 9800,
+      "aciklama": "Üç çekmeceli ceviz konsol ve yuvarlak altın çerçeveli ayna.",
+      "ozellikler": [["Ölçü", "140 × 42 × 178 cm"], ["Çekmece", "3 adet"], ["Ayna", "Ø90 cm"]],
+      "secenekTuru": "Çekmece",
+      "secenekler": [{ "ad": "Kum Beji", "renk": "#e0dbd1" }, { "ad": "Antrasit", "renk": "#3d3f43" }]
+    },
+    {
+      "id": "buzdolabi", "bolum": "beyaz-esya", "ad": "No-Frost Alttan Donduruculu Buzdolabı", "kategori": "Buzdolabı",
+      "konumlar": [[27.0, -2.85, 0, 0.1]],
+      "fiyat": 52900, "eskiFiyat": 58900, "etiket": "Çok Satan",
+      "aciklama": "Geniş iç hacim, No-Frost teknolojisi ve dijital kontrol paneli.",
+      "ozellikler": [["Enerji Sınıfı", "D"], ["Toplam Hacim", "462 L"], ["Ölçü", "70 × 75 × 186 cm"], ["Teknoloji", "No-Frost, inverter kompresör"], ["Gürültü", "36 dB"], ["Garanti", "3 yıl (kompresör 10 yıl)"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Inox", "renk": "#d9dbde" }, { "ad": "Siyah Inox", "renk": "#3a3b3e" }, { "ad": "Beyaz", "renk": "#f2f2f2" }]
+    },
+    {
+      "id": "derin_dondurucu", "bolum": "beyaz-esya", "ad": "Sandık Tipi Derin Dondurucu", "kategori": "Derin Dondurucu",
+      "konumlar": [[28.55, -2.85, 0, 0.1]],
+      "fiyat": 21900,
+      "aciklama": "Hızlı dondurma özellikli, geniş hacimli sandık tipi dondurucu.",
+      "ozellikler": [["Enerji Sınıfı", "E"], ["Hacim", "300 L"], ["Ölçü", "113 × 69 × 86 cm"], ["Özellik", "Hızlı dondurma, kilitli kapak"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Beyaz", "renk": "#f2f2f2" }, { "ad": "Gri", "renk": "#a3a6aa" }]
+    },
+    {
+      "id": "camasir_makinesi", "bolum": "beyaz-esya", "ad": "9 kg Çamaşır Makinesi", "kategori": "Çamaşır Makinesi",
+      "konumlar": [[30.0, -2.85, 0, 0.1]],
+      "fiyat": 28400,
+      "aciklama": "1400 devir, buhar programlı, inverter motorlu çamaşır makinesi.",
+      "ozellikler": [["Enerji Sınıfı", "A"], ["Kapasite", "9 kg"], ["Devir", "1400 dev/dk"], ["Program", "16 program, buhar"], ["Motor", "Inverter"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Beyaz", "renk": "#f4f4f4" }, { "ad": "Antrasit", "renk": "#4a4c50" }]
+    },
+    {
+      "id": "bulasik_makinesi", "bolum": "beyaz-esya", "ad": "5 Programlı Bulaşık Makinesi", "kategori": "Bulaşık Makinesi",
+      "konumlar": [[31.05, -2.85, 0, 0.1]],
+      "fiyat": 24600,
+      "aciklama": "14 kişilik, 3. sepetli, yarım yük özellikli bulaşık makinesi.",
+      "ozellikler": [["Enerji Sınıfı", "C"], ["Kapasite", "14 kişilik"], ["Program", "5 program"], ["Sepet", "3 sepet"], ["Gürültü", "44 dB"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Inox", "renk": "#d0d2d5" }, { "ad": "Beyaz", "renk": "#f2f2f2" }]
+    },
+    {
+      "id": "ocakli_firin", "bolum": "beyaz-esya", "ad": "Cam Kapaklı Ocaklı Fırın", "kategori": "Fırın",
+      "konumlar": [[32.1, -2.85, 0, 0.1]],
+      "fiyat": 19800,
+      "aciklama": "4 gözlü gazlı ocak, 70 L turbo fanlı elektrikli fırın.",
+      "ozellikler": [["Ölçü", "60 × 60 × 85 cm"], ["Fırın Hacmi", "70 L"], ["Ocak", "4 gözlü gazlı, döküm ızgara"], ["Özellik", "Turbo fan, dijital saat"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Inox", "renk": "#d0d2d5" }, { "ad": "Siyah", "renk": "#2b2c2e" }, { "ad": "Beyaz", "renk": "#f2f2f2" }]
+    },
+    {
+      "id": "televizyon", "bolum": "elektronik", "ad": "65\" 4K QLED Smart TV", "kategori": "Televizyon",
+      "konumlar": [[37.9, -3.2, 0, 0.5]],
+      "fiyat": 44900, "eskiFiyat": 52900, "etiket": "Kampanya",
+      "aciklama": "4K QLED panel, HDR10+, Dolby Atmos ve yerleşik uygulamalar.",
+      "ozellikler": [["Ekran", "65\" (165 cm)"], ["Çözünürlük", "4K Ultra HD"], ["Panel", "QLED, 120 Hz"], ["HDR", "HDR10+, Dolby Vision"], ["Ses", "Dolby Atmos 40 W"]],
+      "secenekTuru": "Çerçeve",
+      "secenekler": [{ "ad": "Titan", "renk": "#2a2b2d" }, { "ad": "Gümüş", "renk": "#b8bbbf" }]
+    },
+    {
+      "id": "soundbar", "bolum": "elektronik", "ad": "3.1 Kanal Soundbar", "kategori": "Ses Sistemi",
+      "konumlar": [[39.55, -3.05, 0, 0.5]],
+      "fiyat": 12400,
+      "aciklama": "Kablosuz subwooferlı, Dolby Atmos destekli soundbar.",
+      "ozellikler": [["Kanal", "3.1"], ["Toplam Güç", "430 W"], ["Bağlantı", "HDMI eARC, Bluetooth, Wi-Fi"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Siyah", "renk": "#2a2a2c" }, { "ad": "Gri", "renk": "#8c8f94" }]
+    },
+    {
+      "id": "klima", "bolum": "elektronik", "ad": "18.000 BTU Inverter Klima", "kategori": "Klima",
+      "konumlar": [[42.4, -3.37, 0, 2.0]],
+      "fiyat": 36900,
+      "aciklama": "A++ enerji sınıfı, Wi-Fi kontrollü, sessiz çalışan inverter klima. Montaj dahil.",
+      "ozellikler": [["Kapasite", "18.000 BTU"], ["Enerji Sınıfı", "A++ / A+"], ["Gürültü", "21 dB"], ["Özellik", "Wi-Fi, iyonizer, uyku modu"], ["Montaj", "Ücretsiz"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Beyaz", "renk": "#f5f5f5" }, { "ad": "Gümüş", "renk": "#c4c7cb" }]
+    },
+    {
+      "id": "robot_supurge", "bolum": "elektronik", "ad": "Lidarlı Robot Süpürge", "kategori": "Akıllı Ev",
+      "konumlar": [[41.6, -1.0, -20, 0.08]],
+      "fiyat": 14900,
+      "aciklama": "Lazer haritalama, paspas özelliği ve uygulama kontrolü.",
+      "ozellikler": [["Emiş Gücü", "5000 Pa"], ["Navigasyon", "LiDAR"], ["Çalışma Süresi", "180 dk"], ["Özellik", "Süpürme + paspas"]],
+      "secenekTuru": "Renk",
+      "secenekler": [{ "ad": "Beyaz", "renk": "#f2f2f2" }, { "ad": "Siyah", "renk": "#2b2b2d" }]
+    }
+  ]
+}

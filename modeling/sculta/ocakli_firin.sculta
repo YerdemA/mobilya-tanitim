@@ -1,0 +1,29 @@
+# Gazli ocakli solo firin 60x60
+W = 0.60
+D = 0.60
+H = 0.85
+govde = box(W, D, H - 0.06, z0=0.03) | bevel(vertical, 0.012, segs=2)
+  | mat("ANA", color=(0.78, 0.79, 0.81), metallic=0.85, roughness=0.3)
+ust = box(W + 0.004, D + 0.004, 0.025, z0=H - 0.025) | bevel(top_rim, 0.008, segs=2)
+  | mat("cam_siyah", color=(0.02, 0.02, 0.025), metallic=0.1, roughness=0.04)
+gozler = [cyl(0.058, 0.02, segs=40, at=(x, y, H + 0.006)) for (x, y) in [(-0.14, -0.12), (0.14, 0.13)]] + [cyl(0.044, 0.02, segs=40, at=(x, y, H + 0.006)) for (x, y) in [(0.14, -0.12), (-0.14, 0.13)]]
+  | mat("dokum", color=(0.08, 0.08, 0.09), metallic=0.6, roughness=0.55)
+izgara = [box(0.26, 0.016, 0.016, at=(sx * 0.14, 0, H + 0.03)) for sx in [-1, 1]] + [box(0.016, 0.52, 0.016, at=(x, 0, H + 0.03)) for x in [-0.27, -0.01, 0.01, 0.27]] + [box(0.53, 0.016, 0.016, at=(0, y, H + 0.03)) for y in [-0.25, 0.25]]
+  | mat("dokum", color=(0.08, 0.08, 0.09), metallic=0.6, roughness=0.55)
+kapak = box(W - 0.01, 0.03, 0.50, z0=0.09) | move(0, -D/2 - 0.01, 0) | bevel(all, 0.008, segs=2)
+  | mat("cam_siyah", color=(0.02, 0.02, 0.025), metallic=0.1, roughness=0.04)
+pencere = box(0.40, 0.004, 0.24, at=(0, -D/2 - 0.026, 0.33)) | bevel(vertical, 0.02, segs=3)
+  | mat("cam_fume", color=(0.12, 0.14, 0.17, 0.55), alpha=0.55, roughness=0.05)
+panel = box(W - 0.004, 0.02, 0.13, z0=0.62) | move(0, -D/2 - 0.005, 0)
+  | mat("ANA", color=(0.78, 0.79, 0.81), metallic=0.85, roughness=0.3)
+dugme = cyl(0.022, 0.035, segs=40, axis=y, at=[(-0.24 + i * 0.075, -D/2 - 0.03, 0.685) for i in [0, 1, 2, 4, 5, 6]]) | bevel(outer_rim, 0.005, segs=2)
+  | mat("krom", color=(0.80, 0.81, 0.83), metallic=1.0, roughness=0.18)
+saat = box(0.07, 0.006, 0.035, at=(0.0, -D/2 - 0.017, 0.685))
+  | mat("ekran_panel", color=(0.03, 0.03, 0.035), metallic=0.2, roughness=0.08)
+saat_led = text3d("18:30", height=0.016, depth=0.002) | rot(90, 0, 0) | move(-0.022, -D/2 - 0.0205, 0.677)
+  | mat("led_turuncu", color=(1.0, 0.55, 0.2), emissive=(1.0, 0.45, 0.1), emissive_strength=3.0)
+kulp = box(0.46, 0.03, 0.022, at=(0, -D/2 - 0.06, 0.555)) | bevel(all, 0.009, segs=3)
+  | add(box(0.02, 0.05, 0.02, at=[(-0.21, -D/2 - 0.035, 0.555), (0.21, -D/2 - 0.035, 0.555)]))
+  | mat("krom", color=(0.80, 0.81, 0.83), metallic=1.0, roughness=0.18)
+cekmece = box(W - 0.01, 0.02, 0.07, z0=0.01) | move(0, -D/2 - 0.005, 0) | bevel(all, 0.006)
+  | mat("ANA", color=(0.78, 0.79, 0.81), metallic=0.85, roughness=0.3)
