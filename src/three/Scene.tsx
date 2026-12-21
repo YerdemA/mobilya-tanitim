@@ -237,7 +237,7 @@ function kolay(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
 }
 
-function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
+function KameraRig({ gorus, panelAcik, dokunmatik }: { gorus: Gorus; panelAcik: boolean; dokunmatik: boolean }) {
   const kontrol = useRef<OrbitControlsImpl>(null)
   const { camera, size, invalidate } = useThree()
   const anim = useRef({ t: 1, p0: new THREE.Vector3(), h0: new THREE.Vector3() })
@@ -262,7 +262,7 @@ function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
       const e = kolay(a.t)
       camera.position.lerpVectors(a.p0, gorus.pos, e)
       c.target.lerpVectors(a.h0, gorus.hedef, e)
-      c.enabled = a.t >= 1
+      c.enabled = a.t >= 1 && (gorus.odak || !dokunmatik)
       c.update()
     }
     // Odak panelinin arkasinda kalmamak icin goruntu merkezini kaydir
@@ -286,6 +286,7 @@ function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
     <OrbitControls
       ref={kontrol}
       makeDefault
+      enabled={odak || !dokunmatik}
       enablePan={false}
       enableZoom={odak}
       enableDamping
@@ -293,8 +294,9 @@ function KameraRig({ gorus, panelAcik }: { gorus: Gorus; panelAcik: boolean }) {
       rotateSpeed={odak ? 0.8 : 0.45}
       minDistance={odak ? gorus.yaricap * 1.2 : 2.5}
       maxDistance={odak ? gorus.yaricap * 6 : 7.5}
-      minPolarAngle={odak ? 0.15 : 0.95}
-      maxPolarAngle={odak ? 1.62 : 1.47}
+      // Magaza modunda kamera tavana cikmasin / zemine inmesin
+      minPolarAngle={odak ? 0.2 : 1.18}
+      maxPolarAngle={odak ? 1.55 : 1.5}
       minAzimuthAngle={odak ? -Infinity : -0.85}
       maxAzimuthAngle={odak ? Infinity : 0.85}
     />
@@ -414,7 +416,7 @@ export default function Scene({ data, bolum, odak, renkler, onSec, panelAcik, do
           </mesh>
         </group>
       )}
-      <KameraRig gorus={gorus} panelAcik={panelAcik} />
+      <KameraRig gorus={gorus} panelAcik={panelAcik} dokunmatik={dokunmatik} />
     </>
   )
 }

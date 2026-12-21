@@ -1,7 +1,7 @@
 import { useProgress } from '@react-three/drei'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import Scene, { type Secim } from '../three/Scene'
 import type { MagazaVerisi } from '../types'
@@ -93,6 +93,24 @@ export default function Showroom({ data }: Props) {
     return () => document.documentElement.classList.remove('kilitli')
   }, [odak])
 
+  // Dokunmatik ekranda saga/sola kaydirarak odalar arasinda gezinme
+  const kaydirma = useRef<{ x: number; y: number; t: number } | null>(null)
+  const kaydirBasla = (e: React.PointerEvent) => {
+    if (odak || e.pointerType === 'mouse') return
+    kaydirma.current = { x: e.clientX, y: e.clientY, t: performance.now() }
+  }
+  const kaydirBitir = (e: React.PointerEvent) => {
+    const k = kaydirma.current
+    kaydirma.current = null
+    if (!k || odak) return
+    const dx = e.clientX - k.x
+    const dy = e.clientY - k.y
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4 && performance.now() - k.t < 900) {
+      git(dx < 0 ? 1 : -1)
+      setIpucu(false)
+    }
+  }
+
   // Cihaza gore baslangic cozunurlugu; FPS dusukse otomatik azalir, iyiyse artar
   const dprUst = useMemo(() => Math.min(window.devicePixelRatio || 1, 1.5), [])
   const [dpr, setDpr] = useState(() => Math.min(window.devicePixelRatio || 1, 1.25))
@@ -100,8 +118,8 @@ export default function Showroom({ data }: Props) {
   const bolumUrunleri = data.urunler.filter((u) => u.bolum === b.id)
 
   return (
-    <section id="magaza" className={odak ? 'showroom odak-modu' : 'showroom'} aria-label="3D mağaza">
-      <div className="tuval">
+    <section id="magaza" className={['showroom', odak && 'odak-modu', dokunmatik && 'dokunmatik'].filter(Boolean).join(' ')} aria-label="3D mağaza">
+      <div className="tuval" onPointerDown={kaydirBasla} onPointerUp={kaydirBitir} onPointerCancel={() => (kaydirma.current = null)}>
         <Canvas
           frameloop="demand"
           dpr={dpr}
@@ -178,7 +196,7 @@ export default function Showroom({ data }: Props) {
 
           {ipucu && (
             <p className="ipucu" aria-live="polite">
-              {dokunmatik ? 'Parmağınızla kaydırarak etrafa bakın, ürüne dokunarak inceleyin' : 'Sürükleyerek etrafa bakın, ürüne tıklayarak inceleyin'}
+              {dokunmatik ? 'Sağa sola kaydırarak odaları gezin, ürüne dokunarak inceleyin' : 'Sürükleyerek etrafa bakın, ürüne tıklayarak inceleyin'}
             </p>
           )}
         </>
